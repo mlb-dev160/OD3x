@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, ShieldCheck, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import type { SitePage, SiteSettings } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -100,16 +100,8 @@ export function Header({ settings, pages }: HeaderProps) {
           })}
         </nav>
 
-        {/* زر الأدمن + قائمة الجوال */}
+        {/* قائمة الجوال */}
         <div className="flex items-center gap-2">
-          <Link
-            href="/admin"
-            className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-200 bg-white/[0.05] border border-white/10 hover:border-[color:var(--accent-hex)]/50 hover:text-white transition-all"
-          >
-            <ShieldCheck className="w-4 h-4 accent-text" />
-            <span>الأدمن</span>
-          </Link>
-
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
@@ -146,13 +138,6 @@ export function Header({ settings, pages }: HeaderProps) {
               </Link>
             );
           })}
-          <Link
-            href="/admin"
-            className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium text-slate-200 border-t border-white/10 mt-2 pt-3 hover:bg-white/[0.07]"
-          >
-            <ShieldCheck className="w-4 h-4 accent-text" />
-            <span>لوحة الأدمن</span>
-          </Link>
         </div>
       )}
     </header>

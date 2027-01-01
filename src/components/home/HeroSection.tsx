@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Compass, MessageSquare, Terminal } from "lucide-react";
+import { ArrowLeft, Compass, MessageSquare } from "lucide-react";
 import type { SiteSection, SiteSettings } from "@/lib/types";
 import { HeroSceneLoader } from "@/components/three/HeroSceneLoader";
 import { isExternalUrl, safeUrl } from "@/lib/utils";
@@ -125,34 +125,6 @@ export function HeroSection({ section, settings }: HeroSectionProps) {
               accentColor={settings.accent_color}
               markUrl={settings.mark_url}
             />
-
-            {/* بطاقة عائمة: نافذة أوامر مستوحاة من المرجع */}
-            <div className="hidden sm:flex flex-col gap-1.5 absolute top-4 start-2 lg:start-0 w-52 hud-card hud-corners rounded-xl p-3 animate-float-slow pointer-events-none">
-              <div className="flex items-center gap-2 text-[11px] font-mono accent-text">
-                <Terminal className="w-3.5 h-3.5" />
-                <span>od3x-engine</span>
-              </div>
-              <p className="text-[11px] font-mono text-slate-300 leading-relaxed">
-                scene: interactive-3d
-                <br />
-                mode: story-driven
-              </p>
-            </div>
-
-            {/* بطاقة عائمة: رسالة ديسكورد */}
-            <div className="hidden sm:flex items-center gap-2.5 absolute bottom-6 end-2 lg:end-0 hud-card rounded-xl px-3.5 py-2.5 animate-float-delayed pointer-events-none">
-              <span
-                className="w-2.5 h-2.5 rounded-full shrink-0"
-                style={{
-                  background: "var(--accent-hex)",
-                  boxShadow: "0 0 10px var(--accent-hex)",
-                }}
-              />
-              <div className="leading-tight">
-                <p className="text-xs font-semibold text-white">مجتمع ديسكورد</p>
-                <p className="text-[11px] text-slate-400">تابع كواليس التطوير</p>
-              </div>
-            </div>
           </div>
         </div>
       </div>

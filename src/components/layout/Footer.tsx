@@ -57,14 +57,6 @@ export function Footer({ settings, pages, socialLinks }: FooterProps) {
                     </Link>
                   </li>
                 ))}
-              <li>
-                <Link
-                  href="/admin"
-                  className="text-sm text-slate-400 hover:text-white inline-flex items-center gap-1.5 transition"
-                >
-                  <span>لوحة الأدمن</span>
-                </Link>
-              </li>
             </ul>
           </div>
 
