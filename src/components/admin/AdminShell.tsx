@@ -14,6 +14,7 @@ import {
   Rocket,
   Settings,
   Share2,
+  ShieldCheck,
   Users,
   ExternalLink,
 } from "lucide-react";
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { href: "/admin/founders", label: "الفاوندرز", icon: Users },
   { href: "/admin/socials", label: "الحسابات", icon: Share2 },
   { href: "/admin/faqs", label: "الأسئلة الشائعة", icon: HelpCircle },
+  { href: "/admin/admins", label: "الأدمن والدعوات", icon: ShieldCheck },
 ];
 
 export function AdminShell({

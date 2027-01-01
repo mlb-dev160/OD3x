@@ -69,9 +69,9 @@ function CyberController({
   const bodyMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#0e1528",
-        metalness: 0.72,
-        roughness: 0.28,
+        color: "#0b0914",
+        metalness: 0.88,
+        roughness: 0.18,
       }),
     []
   );
@@ -79,9 +79,9 @@ function CyberController({
   const gripMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#090e1c",
-        metalness: 0.35,
-        roughness: 0.62,
+        color: "#08060f",
+        metalness: 0.65,
+        roughness: 0.28,
       }),
     []
   );
@@ -89,21 +89,45 @@ function CyberController({
   const glowMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: accentColor,
-        emissive: accentColor,
-        emissiveIntensity: 2.0,
-        roughness: 0.2,
+        color: "#e879f9",
+        emissive: "#d946ef",
+        emissiveIntensity: 2.6,
+        roughness: 0.15,
         metalness: 0.1,
       }),
-    [accentColor]
+    []
+  );
+
+  const purpleGlowMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#c084fc",
+        emissive: "#a855f7",
+        emissiveIntensity: 2.0,
+        roughness: 0.2,
+        metalness: 0.2,
+      }),
+    []
+  );
+
+  const blueGlowMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#38bdf8",
+        emissive: "#2563eb",
+        emissiveIntensity: 2.2,
+        roughness: 0.2,
+        metalness: 0.15,
+      }),
+    []
   );
 
   const buttonMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#1b2745",
-        metalness: 0.5,
-        roughness: 0.3,
+        color: "#161126",
+        metalness: 0.72,
+        roughness: 0.22,
       }),
     []
   );
@@ -113,9 +137,11 @@ function CyberController({
       bodyMat.dispose();
       gripMat.dispose();
       glowMat.dispose();
+      purpleGlowMat.dispose();
+      blueGlowMat.dispose();
       buttonMat.dispose();
     };
-  }, [bodyMat, gripMat, glowMat, buttonMat]);
+  }, [bodyMat, gripMat, glowMat, purpleGlowMat, blueGlowMat, buttonMat]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -165,11 +191,11 @@ function CyberController({
       {/* حلقات HUD المدارية */}
       <mesh ref={ringOuterRef}>
         <torusGeometry args={[2.35, 0.018, 12, 96]} />
-        <meshBasicMaterial color={accentColor} transparent opacity={0.42} />
+        <meshBasicMaterial color="#d946ef" transparent opacity={0.45} />
       </mesh>
       <mesh ref={ringInnerRef}>
         <torusGeometry args={[1.92, 0.012, 12, 72]} />
-        <meshBasicMaterial color={accentColor} transparent opacity={0.25} />
+        <meshBasicMaterial color="#3b82f6" transparent opacity={0.35} />
       </mesh>
 
       <Float speed={1.6} rotationIntensity={0.08} floatIntensity={0.38}>
@@ -219,30 +245,31 @@ function CyberController({
             <boxGeometry args={[0.52, 0.12, 0.28]} />
           </mesh>
 
-          {/* D-Pad يسار */}
+          {/* D-Pad يسار مضيء بنفسجي */}
           <group position={[-0.78, 0.14, 0.25]}>
-            <mesh material={buttonMat}>
+            <mesh material={purpleGlowMat}>
               <boxGeometry args={[0.36, 0.11, 0.09]} />
             </mesh>
-            <mesh material={buttonMat}>
+            <mesh material={purpleGlowMat}>
               <boxGeometry args={[0.11, 0.36, 0.09]} />
             </mesh>
           </group>
 
-          {/* أزرار الوجه يمين (4 أزرار مضيئة الحواف) */}
+          {/* أزرار الوجه يمين بألوان النيون الكلاسيكية */}
           <group position={[0.78, 0.14, 0.25]}>
             {[
-              [0, 0.16],
-              [0.16, 0],
-              [0, -0.16],
-              [-0.16, 0],
-            ].map(([bx, by], i) => (
+              { pos: [0, 0.16] as [number, number], color: "#2dd4bf" }, // △
+              { pos: [0.16, 0] as [number, number], color: "#fb7185" }, // ○
+              { pos: [0, -0.16] as [number, number], color: "#818cf8" }, // ✕
+              { pos: [-0.16, 0] as [number, number], color: "#e879f9" }, // □
+            ].map(({ pos: [bx, by], color }, i) => (
               <group key={i} position={[bx, by, 0]}>
                 <mesh material={buttonMat} rotation={[Math.PI / 2, 0, 0]}>
                   <cylinderGeometry args={[0.068, 0.072, 0.07, 20]} />
                 </mesh>
-                <mesh material={glowMat} position={[0, 0, 0.038]}>
-                  <sphereGeometry args={[0.024, 12, 12]} />
+                <mesh position={[0, 0, 0.036]}>
+                  <torusGeometry args={[0.048, 0.009, 10, 24]} />
+                  <meshBasicMaterial color={color} />
                 </mesh>
               </group>
             ))}
@@ -392,29 +419,39 @@ export function HeroScene({ accentColor, markUrl }: HeroSceneProps) {
           camera={{ position: [0, 0.25, 6.2], fov: 42 }}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         >
-          <ambientLight intensity={0.45} />
-          <directionalLight position={[4, 5, 5]} intensity={1.4} color="#dbeafe" />
-          <pointLight position={[-3.5, 1.5, 3]} intensity={18} distance={12} color={accentColor} />
-          <pointLight position={[3, -2, 2.5]} intensity={9} distance={10} color="#3b82f6" />
+          <ambientLight intensity={0.4} />
+          <directionalLight position={[4, 5, 5]} intensity={1.3} color="#e9d5ff" />
+          {/* إضاءة نيون بنفسجية / ماجينتا + زرقاء كهربائية + ذهبية جانبية */}
+          <pointLight position={[0, 1.8, -1.5]} intensity={24} distance={12} color="#2563eb" />
+          <pointLight position={[0, -1.8, 2.8]} intensity={22} distance={11} color="#d946ef" />
+          <pointLight position={[-3.2, -0.5, 2.4]} intensity={14} distance={10} color="#f59e0b" />
+          <pointLight position={[3.2, -0.5, 2.4]} intensity={14} distance={10} color="#f59e0b" />
 
           <Environment resolution={128} frames={1}>
             <Lightformer
               form="ring"
-              intensity={1.6}
-              color={accentColor}
+              intensity={2.0}
+              color="#d946ef"
               position={[0, 4, 2]}
               scale={6}
             />
             <Lightformer
               form="rect"
-              intensity={1.2}
-              color="#ffffff"
-              position={[-4, 2, 4]}
+              intensity={1.5}
+              color="#f59e0b"
+              position={[-4, 1, 3]}
+              scale={[3, 2, 1]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={1.5}
+              color="#3b82f6"
+              position={[4, 2, -2]}
               scale={[4, 2, 1]}
             />
           </Environment>
 
-          <ParticleField accentColor={accentColor} />
+          <ParticleField accentColor="#c084fc" />
           <CyberController
             accentColor={accentColor}
             scrollRef={scrollRef}

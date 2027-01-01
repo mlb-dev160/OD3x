@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
-import { Loader2, Lock, ShieldAlert } from "lucide-react";
-import { loginAdminAction } from "@/app/admin/actions";
+import { useActionState, useState } from "react";
+import { KeyRound, Loader2, Lock, ShieldAlert } from "lucide-react";
+import { loginWithInviteAction } from "@/app/admin/invite-actions";
 
 export function LoginForm({
   configured,
@@ -11,7 +11,8 @@ export function LoginForm({
   configured: boolean;
   errorParam?: string;
 }) {
-  const [state, action, isPending] = useActionState(loginAdminAction, null);
+  const [state, action, isPending] = useActionState(loginWithInviteAction, null);
+  const [showInvite, setShowInvite] = useState(false);
 
   return (
     <div className="space-y-5">
@@ -81,6 +82,27 @@ export function LoginForm({
             placeholder="••••••••"
             className="w-full rounded-xl bg-white/[0.05] border border-white/15 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[color:var(--accent-hex)]"
           />
+        </div>
+
+        <div>
+          <button
+            type="button"
+            onClick={() => setShowInvite((v) => !v)}
+            className="inline-flex items-center gap-1.5 text-xs accent-text hover:underline cursor-pointer"
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            <span>{showInvite ? "إخفاء خانة رمز الدعوة" : "لدي رمز دعوة لمرة واحدة"}</span>
+          </button>
+          {showInvite && (
+            <input
+              id="invite_code"
+              name="invite_code"
+              type="text"
+              dir="ltr"
+              placeholder="OD3X-XXXX-XXXX"
+              className="mt-2 w-full rounded-xl bg-white/[0.05] border border-white/15 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[color:var(--accent-hex)] font-mono uppercase"
+            />
+          )}
         </div>
 
         <button
