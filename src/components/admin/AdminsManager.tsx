@@ -12,6 +12,7 @@ interface AdminRow {
   user_id: string;
   email: string;
   display_name: string;
+  role?: string;
   created_at: string;
 }
 
@@ -19,10 +20,17 @@ interface InviteRow {
   id: string;
   code: string;
   note: string;
+  role?: string;
   used_by_email: string | null;
   used_at: string | null;
   created_at: string;
 }
+
+const ROLE_LABELS: Record<string, string> = {
+  owner: "مالك (كامل الصلاحيات)",
+  editor: "محرر (محتوى الموقع)",
+  games: "مسؤول ألعاب",
+};
 
 export function AdminsManager({
   admins,
@@ -34,6 +42,7 @@ export function AdminsManager({
   currentUserId: string;
 }) {
   const [note, setNote] = useState("");
+  const [role, setRole] = useState<"owner" | "editor" | "games">("editor");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -42,7 +51,7 @@ export function AdminsManager({
     e.preventDefault();
     setMessage(null);
     startTransition(async () => {
-      const res = await createInviteCodeAction(note);
+      const res = await createInviteCodeAction(note, role);
       setMessage({ ok: res.ok, text: res.message });
       if (res.ok) setNote("");
     });
@@ -109,6 +118,17 @@ export function AdminsManager({
             placeholder="ملاحظة اختيارية (مثال: للمطور أحمد)"
             className="flex-1 rounded-xl bg-white/[0.05] border border-white/15 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[color:var(--accent-hex)]"
           />
+          <select
+            value={role}
+            onChange={(e) =>
+              setRole(e.target.value as "owner" | "editor" | "games")
+            }
+            className="rounded-xl bg-[#0d1224] border border-white/15 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[color:var(--accent-hex)]"
+          >
+            <option value="owner">مالك (كامل الصلاحيات)</option>
+            <option value="editor">محرر (محتوى الموقع)</option>
+            <option value="games">مسؤول ألعاب فقط</option>
+          </select>
           <button
             type="submit"
             disabled={isPending}
@@ -150,6 +170,9 @@ export function AdminsManager({
                         }`}
                       >
                         {used ? "مُستخدم" : "متاح لمرة واحدة"}
+                      </span>
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.08] text-slate-200">
+                        {ROLE_LABELS[inv.role || "editor"] || inv.role}
                       </span>
                     </div>
                     <p className="text-xs text-slate-400">

@@ -12,11 +12,11 @@ export default async function AdminAdminsPage() {
     ? await Promise.all([
         supabase
           .from("admins")
-          .select("user_id, email, display_name, created_at")
+          .select("user_id, email, display_name, role, created_at")
           .order("created_at", { ascending: true }),
         supabase
           .from("admin_invites")
-          .select("id, code, note, used_by_email, used_at, created_at")
+          .select("id, code, note, role, used_by_email, used_at, created_at")
           .order("created_at", { ascending: false }),
       ])
     : [{ data: [] }, { data: [] }];

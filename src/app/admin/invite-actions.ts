@@ -19,16 +19,20 @@ function generateInviteCode(): string {
 }
 
 export async function createInviteCodeAction(
-  note: string
+  note: string,
+  role: "owner" | "editor" | "games" = "editor"
 ): Promise<InviteActionResult> {
   const admin = await requireAdmin();
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { ok: false, message: "Supabase غير مُعدّ." };
 
+  const safeRole =
+    role === "owner" || role === "games" ? role : "editor";
   const code = generateInviteCode();
   const { error } = await supabase.from("admin_invites").insert({
     code,
     note: note.trim().slice(0, 120),
+    role: safeRole,
     created_by: admin.userId,
   });
 
