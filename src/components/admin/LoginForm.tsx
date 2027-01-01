@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { KeyRound, Loader2, Lock, ShieldAlert } from "lucide-react";
 import { loginWithInviteAction } from "@/app/admin/invite-actions";
 
@@ -13,6 +13,12 @@ export function LoginForm({
 }) {
   const [state, action, isPending] = useActionState(loginWithInviteAction, null);
   const [showInvite, setShowInvite] = useState(false);
+
+  useEffect(() => {
+    if (state?.ok) {
+      window.location.assign("/admin");
+    }
+  }, [state]);
 
   return (
     <div className="space-y-5">

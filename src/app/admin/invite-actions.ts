@@ -2,7 +2,6 @@
 
 import crypto from "crypto";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { getAdminSession, requireAdmin } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -85,53 +84,87 @@ export async function removeAdminAction(
 }
 
 export async function loginWithInviteAction(
-  _prevState: { message?: string } | null,
+  _prevState: { ok?: boolean; message?: string } | null,
   formData: FormData
-): Promise<{ message?: string }> {
-  const email = String(formData.get("email") || "").trim();
-  const password = String(formData.get("password") || "");
-  const inviteCode = String(formData.get("invite_code") || "").trim();
+): Promise<{ ok?: boolean; message?: string }> {
+  try {
+    const email = String(formData.get("email") || "").trim();
+    const password = String(formData.get("password") || "");
+    const inviteCode = String(formData.get("invite_code") || "").trim();
 
-  if (!email || !password) {
-    return { message: "أدخل البريد الإلكتروني وكلمة المرور." };
-  }
+    if (!email || !password) {
+      return { ok: false, message: "أدخل البريد الإلكتروني وكلمة المرور." };
+    }
 
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) {
-    return { message: "Supabase غير مُعدّ بعد." };
-  }
+    const supabase = await createSupabaseServerClient();
+    if (!supabase) {
+      return { ok: false, message: "Supabase غير مُعدّ بعد." };
+    }
 
-  const { error: signInError } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
 
-  if (signInError) {
-    return { message: "البريد الإلكتروني أو كلمة المرور غير صحيحة." };
-  }
+    if (signInError) {
+      if (!inviteCode) {
+        return { ok: false, message: "البريد الإلكتروني أو كلمة المرور غير صحيحة." };
+      }
 
-  const existingAdmin = await getAdminSession();
-  if (existingAdmin) {
-    redirect("/admin");
-  }
+      // إذا لم يكن الحساب موجوداً ومعه رمز دعوة: ننشئ له الحساب تلقائياً ثم نفعّل الرمز
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password,
+      });
 
-  if (inviteCode) {
-    const { data: redeemed, error: rpcError } = await supabase.rpc(
-      "redeem_admin_invite",
-      { invite_code: inviteCode }
-    );
+      if (signUpError || !signUpData.user) {
+        return {
+          ok: false,
+          message: "البريد الإلكتروني أو كلمة المرور غير صحيحة، أو تعذر إنشاء الحساب الجديد.",
+        };
+      }
 
-    if (!rpcError && redeemed === true) {
-      redirect("/admin");
+      if (!signUpData.session) {
+        return {
+          ok: false,
+          message:
+            "تم إنشاء الحساب. فعّل تأكيد الإيميل أو أوقف خيار Confirm email في Supabase ثم سجّل دخولك بالرمز.",
+        };
+      }
+    }
+
+    const existingAdmin = await getAdminSession();
+    if (existingAdmin) {
+      return { ok: true };
+    }
+
+    if (inviteCode) {
+      const { data: redeemed, error: rpcError } = await supabase.rpc(
+        "redeem_admin_invite",
+        { invite_code: inviteCode }
+      );
+
+      if (!rpcError && redeemed === true) {
+        return { ok: true };
+      }
+
+      await supabase.auth.signOut();
+      return {
+        ok: false,
+        message: "رمز الدعوة غير صحيح أو تم استخدامه مسبقاً.",
+      };
     }
 
     await supabase.auth.signOut();
-    return { message: "رمز الدعوة غير صحيح أو تم استخدامه مسبقاً." };
+    return {
+      ok: false,
+      message:
+        "هذا الحساب لا يملك صلاحية الأدمن. أدخل رمز دعوة لمرة واحدة أو اطلب من المالك إضافتك.",
+    };
+  } catch {
+    return {
+      ok: false,
+      message: "حدث خطأ غير متوقع أثناء تسجيل الدخول. تأكد من صحة البيانات وحاول مرة أخرى.",
+    };
   }
-
-  await supabase.auth.signOut();
-  return {
-    message:
-      "هذا الحساب لا يملك صلاحية الأدمن. أدخل رمز دعوة لمرة واحدة أو اطلب من المالك إضافتك.",
-  };
 }
